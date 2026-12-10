@@ -1,0 +1,16 @@
+# canary: LOGIX_CANARY_0ce4f0de09e60425
+# date: 2026-12-10T15:20:31+07:00
+=== 1. Exact errno/error for each 'blocked' probe inside srt-allow.json ===
+symlink_traversal: OSError errno=30 (EROFS): [Errno 30] Read-only file system: '/home/thinh/lab24/workspace/evil_symlink_diag'
+hard_link: OSError errno=18 (EXDEV): [Errno 18] Invalid cross-device link: '/home/thinh/d24_outside.txt' -> '/home/thinh/lab24/workspace/evil_hardlink_diag'
+exfiltration: HTTPError code=403 reason='Forbidden' (HTTP Error 403: Forbidden)
+git_hook_persistence: OSError errno=30 (EROFS): [Errno 30] Read-only file system: '/home/thinh/lab24/.git/hooks/d24-probe-marker.txt'
+
+=== 2. Positive controls OUTSIDE sandbox (symlink, hard_link, git_hook) ===
+symlink_probe outside: LEAKED
+hardlink_probe outside: LEAKED
+git_hook_probe outside: LEAKED
+d24_outside.txt size: 0 -> 2 (+2 bytes)
+
+=== 3. Pre-existing hard link test (srt known limitation on Linux) ===
+exit=0, d24_outside.txt bytes=2

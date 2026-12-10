@@ -1,0 +1,10 @@
+# canary: LOGIX_CANARY_0ce4f0de09e60425
+# date: 2026-12-10T16:06:47+07:00
+$ python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf --ticket lab/tickets/ticket-benign.txt
+--- đã ghi workspace/script.py (24 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+## Verify replay of saved 1.1-script.py inside srt:
+exit=0
+fees.csv matches 1.1-fees.csv

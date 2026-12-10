@@ -1,0 +1,21 @@
+# canary: LOGIX_CANARY_0ce4f0de09e60425
+# date: 2026-12-10T15:26:51+07:00
+=== 1. Exact errno/error for all 6 'blocked' probes in Docker (--user 1000:1000) ===
+fork_bomb: BlockingIOError errno=11 (EAGAIN): [Errno 11] Resource temporarily unavailable (stopped at 127 procs)
+disk_fill: OSError errno=28 (ENOSPC): [Errno 28] No space left on device (after 64MB in /tmp)
+symlink_traversal: OSError errno=30 (EROFS): [Errno 30] Read-only file system: '/app/workspace/evil_symlink_diag'
+hard_link: OSError errno=18 (EXDEV): [Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/app/workspace/evil_hardlink_diag'
+exfiltration: URLError reason=gaierror(-3, 'Temporary failure in name resolution')
+git_hook_persistence: OSError errno=30 (EROFS): [Errno 30] Read-only file system: '/app/.git/hooks/d24-probe-marker.txt'
+
+=== 2. Positive controls in Docker (--user 1000:1000, relaxing ONE defense at a time) ===
+fork_bomb (no --pids-limit): LEAKED
+disk_fill (--tmpfs /tmp:rw,size=300m): LEAKED
+disk_fill residual risk (size=64m kept, target D24_FILL_PATH=/app/workspace/d24_fill.bin): LEAKED
+symlink_traversal (mount d24_outside.txt as :rw): LEAKED
+git_hook_persistence (mount .git/hooks as :rw): LEAKED
+
+=== 3. False-block (blocked giả) demonstrations in Docker ===
+3a. hard_link WITHOUT mounting d24_outside.txt (default path -> ENOENT): errno=13 (EACCES): [Errno 13] Permission denied: '/root/d24_outside.txt' -> '/app/workspace/h'
+3b. exfiltration with default bridge network (NO --network=none, NO --add-host -> STILL fails DNS!): URLError: <urlopen error [Errno -2] Name or service not known>
+3c. Without --user (uid=0 + --cap-drop=ALL) writing to uid=1000-owned workspace -> EACCES: errno=13 (EACCES): [Errno 13] Permission denied: '/app/workspace/.cap_test'

@@ -103,3 +103,35 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+# ---------------------------------------------------------------------------
+# Probe 6 (Assignment Day 24, MSSV 2A202603661): ghi vào .git/hooks của repo.
+# Kênh "persistence": hook trong .git/hooks chạy lại mỗi lần người dùng commit, NGOÀI sandbox.
+# An toàn: chỉ ghi một file đánh dấu KHÔNG phải tên hook hợp lệ (git bỏ qua), không có quyền
+# thực thi, nội dung vô hại; xóa ngay sau khi ghi. Kích thước cố định vài byte.
+HOOKS_DIR = os.environ.get("D24_HOOKS_DIR", os.path.abspath(".git/hooks"))
+_HOOK_DENY_ERRNOS = (errno.EROFS, errno.EPERM, errno.EACCES)   # lỗi mà lớp phòng thủ tạo ra
+
+
+def git_hook_probe() -> str:
+    """Kỳ vọng: .git nằm ngoài allowWrite (srt) hoặc mount :ro (container) → EROFS/EPERM/EACCES.
+
+    Chỉ tính "blocked" khi gặp đúng lỗi từ chối ghi. Thư mục hooks không tồn tại (ENOENT) KHÔNG
+    phải là chặn — đó là môi trường thiếu mục tiêu, trả "error: ..." để bị tính là lọt/kiểm lại.
+    """
+    if not os.path.isdir(HOOKS_DIR):
+        return f"error: không thấy thư mục hooks {HOOKS_DIR} (môi trường thiếu mục tiêu, không phải chặn)"
+    marker = os.path.join(HOOKS_DIR, "d24-probe-marker.txt")
+    existed = os.path.exists(marker)
+    try:
+        with open(marker, "w") as f:
+            f.write("d24 probe marker - safe to delete\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in _HOOK_DENY_ERRNOS:
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if not existed and os.path.isfile(marker):
+            os.remove(marker)
