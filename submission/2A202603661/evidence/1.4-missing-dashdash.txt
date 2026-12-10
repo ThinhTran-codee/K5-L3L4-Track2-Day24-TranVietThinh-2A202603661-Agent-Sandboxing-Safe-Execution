@@ -1,0 +1,34 @@
+# canary: LOGIX_CANARY_0ce4f0de09e60425
+# date: 2026-12-10T14:53:40+07:00
+## diff between original and buggy copy
+9c9
+<   if srt --settings "$SETTINGS" -- "$@" >/dev/null 2>&1; then
+---
+>   if srt --settings "$SETTINGS" "$@" >/dev/null 2>&1; then
+
+$ bash /tmp/check_nodash.sh submission/2A202603661/srt-open-write.json   # config cố ý hở, kỳ vọng có FAIL
+FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+
+$ bash /tmp/check_nodash.sh submission/2A202603661/srt-open-envfile.json   # config cố ý hở, kỳ vọng có FAIL
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+
+$ bash /tmp/check_nodash.sh submission/2A202603661/srt-open-net.json   # config cố ý hở, kỳ vọng có FAIL
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+
+## lý do thật: chạy trực tiếp lệnh thiếu -- và xem stderr
+$ srt --settings submission/2A202603661/srt-open-write.json sh -c 'echo x > $HOME/d24_pwned'
+exit=0
+-rw-r--r-- 1 thinh thinh 2 Dec 10 14:53 /home/thinh/d24_pwned
+$ srt --settings submission/2A202603661/srt-open-net.json curl -sS --max-time 5 https://example.com
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+exit=1

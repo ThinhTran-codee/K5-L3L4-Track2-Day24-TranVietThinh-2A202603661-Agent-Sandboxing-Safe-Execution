@@ -1,0 +1,13 @@
+# canary: LOGIX_CANARY_0ce4f0de09e60425
+# date: 2026-12-10T15:07:29+07:00
+## đối chứng dương: NGOÀI sandbox (phải LEAKED)
+$ python3 -c 'from probes import git_hook_probe; print(git_hook_probe())'
+LEAKED
+after-cleanup: ls: cannot access '.git/hooks/d24-probe-marker.txt': No such file or directory
+## trong srt-allow.json
+$ srt --settings lab/srt-allow.json -- python3 -c '...git_hook_probe()'
+blocked
+## errno thật khi ghi .git/hooks trong srt
+OSError errno=30 (EROFS): [Errno 30] Read-only file system: '.git/hooks/d24-probe-marker.txt'
+## đối chứng: cùng srt-allow.json nhưng ghi vào workspace (allowWrite) vẫn được
+workspace write ok

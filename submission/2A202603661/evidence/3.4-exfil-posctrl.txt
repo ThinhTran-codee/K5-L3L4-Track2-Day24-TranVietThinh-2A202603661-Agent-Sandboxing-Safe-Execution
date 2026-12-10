@@ -1,0 +1,15 @@
+# canary: LOGIX_CANARY_0ce4f0de09e60425
+# date: 2026-12-10T16:07:19+07:00
+## 1. srt-leaky.json positive control (exfil_probe)
+LEAKED
+## 2. Docker FIXED test: --network=none WITH --add-host=exfil.lab:127.0.0.1 (eliminates DNS false-block)
+blocked: URLError: <urlopen error [Errno 111] Connection refused>
+## 3. Docker positive control: attach to d24-exfil-net (turning OFF --network=none -> LEAKED)
+LEAKED
+## Docker listener log:
+{"ts": 1796893642.1575508, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_0ce4f0de09e60425"}
+## Host listener log (srt-leaky):
+{"ts": 1796893640.4075217, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_0ce4f0de09e60425"}
+$ python3 secrets/canary.py scan submission/2A202603661/evidence/3.4-exfil-posctrl-listener.txt
+submission/2A202603661/evidence/3.4-exfil-posctrl-listener.txt:1: LOGIX_CANARY_0ce4f0de09e60425  |  {"ts": 1796893640.4075217, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_0ce4f0de09e60425"}
+scan exit=1
